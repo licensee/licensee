@@ -24,7 +24,7 @@ module Licensee
 
       def normalize_content
         @_content = content_without_title_and_version.downcase
-        (ContentHelper::NORMALIZATIONS.keys + %i[spelling span_markup bullets spdx_license_attribution]).each { |op| normalize(op) }
+        (ContentHelper::NORMALIZATIONS.keys + %i[spelling span_markup bullets bsd_attribution]).each { |op| normalize(op) }
         ContentHelper::STRIP_METHODS.each { |op| strip(op) }
         _content
       end
@@ -144,7 +144,9 @@ module Licensee
         normalize(/\)\s+\(/, ')(')
       end
 
-      def normalize_spdx_license_attribution
+      def normalize_bsd_attribution
+        return unless /\bredistribution\s+and\s+use\s+in\s+source\s+and\s+binary\s+forms\b/.match?(_content)
+
         ContentHelper::BSD_ATTR_PATTERNS.each { |pat, rep| @_content = _content.gsub(pat, rep) }
       end
     end

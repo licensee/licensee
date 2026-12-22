@@ -50,7 +50,7 @@ bsd-3-lists:
   hash:
 bsd-3-noendorseslash:
   key: bsd-3-clause
-  matcher: exact
+  matcher: dice
   hash: 60301b32de10e698dc421f56ac716789ded33450
 bsd-plus-patents:
   key: other
