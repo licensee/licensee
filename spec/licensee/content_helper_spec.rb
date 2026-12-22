@@ -86,6 +86,21 @@ RSpec.describe Licensee::ContentHelper do
     end
   end
 
+  context 'with filled-in BSD-4-Clause attribution' do
+    let(:content) do
+      Licensee::License.find('bsd-4-clause').content
+                       .gsub('advertising materials', "advertising\nmaterials")
+                       .gsub(/\bCOPYRIGHT HOLDER\b/, 'Example Research Group')
+    end
+
+    it 'preserves both disclaimer subjects despite line wrapping' do
+      expect(normalized_content).to include(
+        "provided by example research group 'as is'",
+        'in no event shall example research group be liable'
+      )
+    end
+  end
+
   it 'returns empty set for content with fewer than two words' do
     single_word = ContentHelperTestHelper.new('word', filename: 'LICENSE')
     expect(single_word.bigrams).to eql(Set.new)
