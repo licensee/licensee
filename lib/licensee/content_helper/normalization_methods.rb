@@ -146,6 +146,7 @@ module Licensee
 
       def normalize_bsd_attribution
         return unless /\bredistribution\s+and\s+use\s+in\s+source\s+and\s+binary\s+forms\b/.match?(_content)
+        return if /\ball\s+advertising\s+materials\s+mentioning\s+features\s+or\s+use\b/.match?(_content)
 
         ContentHelper::BSD_ATTR_PATTERNS.each { |pat, rep| @_content = _content.gsub(pat, rep) }
       end
