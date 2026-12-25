@@ -9,8 +9,8 @@ RSpec.describe Licensee::License do
 
   def counts
     {
-      license:  49,
-      hidden:   36,
+      license:  50,
+      hidden:   37,
       featured: 3,
       pseudo:   2
     }

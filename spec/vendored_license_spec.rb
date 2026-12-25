@@ -71,5 +71,19 @@ RSpec.describe VendoredLicense do
         end
       end
     end
+
+  end
+
+  context 'with the Open Government Licence v3.0' do
+    let(:license) { Licensee::License.find('ogl-uk-3.0') }
+    let(:content) { sub_copyright_info(license) }
+
+    it 'detects it as OGL-UK-3.0 rather than other' do
+      license_file = Licensee::ProjectFiles::LicenseFile.new(content, filename)
+
+      expect(license_file.license).to eq(license)
+      expect(license_file.license.key).to eq('ogl-uk-3.0')
+      expect(license_file.license).not_to be_other
+    end
   end
 end
