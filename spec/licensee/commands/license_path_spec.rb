@@ -25,4 +25,16 @@ RSpec.describe Licensee::Commands::LicensePath do
   it 'Returns a zero exit code' do
     expect(status.exitstatus).to be(0)
   end
+
+  context 'when given no path' do
+    let(:output) do
+      Dir.chdir project_root do
+        Open3.capture3('bundle', 'exec', 'bin/licensee', 'license-path')
+      end
+    end
+
+    it 'returns the license path of the current directory' do
+      expect(stdout).to match(File.join(project_root, 'LICENSE.md'))
+    end
+  end
 end
