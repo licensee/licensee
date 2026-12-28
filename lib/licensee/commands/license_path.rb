@@ -3,9 +3,7 @@
 # `licensee license-path` command implementation.
 class LicenseeCLI < Thor
   desc 'license-path [PATH]', "Returns the path to the given project's license file"
-  def license_path(path)
-    project = Licensee.project(path)
-
+  def license_path(_path = nil)
     exit 1 unless project.license_file
 
     if remote?
