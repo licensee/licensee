@@ -9,8 +9,42 @@ module Licensee
       # While we could parse the DESCRIPTION file, prefer
       # a lenient regex for speed and security. Moar parsing moar problems.
       LICENSE_FIELD_REGEX = /^license:\s*(.+)/i
-      PLUS_FILE_LICENSE_REGEX = /\s*\+\s*file\s+LICENSE$/i
-      GPL_VERSION_REGEX = /^GPL(?:-([23])|\s*\(\s*>=\s*([23])\s*\))$/i
+      PLUS_FILE_LICENSE_REGEX = / ?\+ ?file LICEN[CS]E$/i
+      # A name followed by the version: "LGPL-3", "LGPL (>= 3)", "Apache License 2.0"
+      VERSIONED_LICENSE_REGEX = /\A(.+?)(?:(?:-| (?:version )?)([\d.]+)| ?\( ?[>=]= ?([\d.]+) ?\))\z/i
+
+      # Names and abbreviations from the license database of R, with their SPDX IDs:
+      # https://svn.r-project.org/R/trunk/share/licenses/license.db
+      LICENSE_CONVERSIONS = {
+        'bsd_2_clause'         => 'bsd-2-clause',
+        'bsd 2-clause license' => 'bsd-2-clause',
+        'bsd_3_clause'         => 'bsd-3-clause',
+        'bsd 3-clause license' => 'bsd-3-clause',
+        'cc0'                  => 'cc0-1.0',
+        'mit license'          => 'mit'
+      }.freeze
+      # The same for licenses with a version, which is added to the SPDX ID
+      VERSIONED_LICENSE_CONVERSIONS = {
+        'agpl'                              => 'agpl',
+        'gnu affero general public license' => 'agpl',
+        'gpl'                               => 'gpl',
+        'gnu general public license'        => 'gpl',
+        'lgpl'                              => 'lgpl',
+        'gnu lesser general public license' => 'lgpl',
+        'apache license'                    => 'apache',
+        'artistic license'                  => 'artistic',
+        'bsl'                               => 'bsl',
+        'boost software license'            => 'bsl',
+        'cc by'                             => 'cc-by',
+        'cc by-sa'                          => 'cc-by-sa',
+        'cecill'                            => 'cecill',
+        'epl'                               => 'epl',
+        'eclipse public license'            => 'epl',
+        'eupl'                              => 'eupl',
+        'european union public license'     => 'eupl',
+        'mpl'                               => 'mpl',
+        'mozilla public license'            => 'mpl'
+      }.freeze
 
       private
 
@@ -23,11 +57,15 @@ module Licensee
         @license_field = match&.[](1)&.downcase
       end
 
-      # returns the normalized GPL version, if the license is a GPL license
-      # Otherwise, returns `nil`
-      def gpl_version(license_key)
-        match = license_key.match GPL_VERSION_REGEX
-        match ? "gpl-#{match[1] || match[2]}.0" : nil
+      # Returns the SPDX ID of a license declared by name and version, or `nil`
+      def versioned_license(license_name)
+        match = license_name.match VERSIONED_LICENSE_REGEX
+        return unless match
+
+        key = VERSIONED_LICENSE_CONVERSIONS[match[1]]
+        version = match[2] || match[3]
+        version = "#{version}.0" unless version.include?('.')
+        "#{key}-#{version}" if key
       end
 
       # Normalizes the license field value to an SPDX ID
@@ -36,8 +74,9 @@ module Licensee
         return unless license_field
 
         # Remove The common + file LICENSE text
-        license_key = license_field.sub(PLUS_FILE_LICENSE_REGEX, '')
-        gpl_version(license_key) || license_key
+        license_name = license_field.split.join(' ').sub(PLUS_FILE_LICENSE_REGEX, '')
+
+        LICENSE_CONVERSIONS[license_name] || versioned_license(license_name) || license_name
       end
     end
   end
