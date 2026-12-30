@@ -8,6 +8,13 @@ module Licensee
 
       LICENSE_REGEX = /^license\s*=\s*([a-z\-0-9._]+)/i
 
+      # Names from Software::License whose SPDX IDs can't be derived from the name:
+      # https://metacpan.org/dist/Software-License
+      LICENSE_CONVERSIONS = {
+        'BSD'     => 'BSD-3-Clause',
+        'FreeBSD' => 'BSD-2-Clause'
+      }.freeze
+
       private
 
       def license_property
@@ -16,6 +23,8 @@ module Licensee
       end
 
       def spdx_name(perl_name)
+        return LICENSE_CONVERSIONS[perl_name] if LICENSE_CONVERSIONS.key?(perl_name)
+
         perl_name.sub('_', '-')
                  .sub('_', '.')
                  .sub('Mozilla', 'MPL')
