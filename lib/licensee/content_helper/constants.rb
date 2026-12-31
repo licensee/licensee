@@ -9,6 +9,7 @@ module Licensee
       CJK_CHARACTER_REGEX = /[\p{Han}\p{Hiragana}\p{Katakana}\u30FC]/
       CJK_LINE_BOUNDARY_REGEX = /#{CJK_CHARACTER_REGEX}|['\u3001-\u303F\uFF01-\uFF60\u2018-\u201D]/
       WORD_REGEX = %r{#{CJK_CHARACTER_REGEX}|(?:(?!#{CJK_CHARACTER_REGEX})[\p{Word}/-](?:'s|(?<=s)')?)+}
+      HTML_ENTITY_REGEX = /&(?:#[0-9]+|#x[0-9a-f]+|[a-z][a-z0-9]+);/i
       REGEXES = {
         bom:                 /#{START_REGEX}\xEF\xBB\xBF/,
         hrs:                 /^\s*[=\-*]{3,}\s*$/,

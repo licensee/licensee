@@ -303,6 +303,14 @@ RSpec.describe Licensee::ContentHelper do
       end
     end
 
+    context 'when normalizing HTML entities' do
+      let(:content) { 'Foo &amp; Bar &copy; 2026 &mdash; &quot;baz&quot; &lt;qux&gt; &#169; &#xA9;' }
+
+      it 'decodes HTML entities before other normalizations' do
+        expect(helper.content_normalized).to eql("foo and bar © 2026 - 'baz' <qux> © ©")
+      end
+    end
+
     context 'when normalizing lists' do
       let(:content) { "1. Foo\n * Bar" }
 
@@ -460,6 +468,37 @@ RSpec.describe Licensee::ContentHelper do
 
       it 'strips the copyright notice line' do
         expect(normalized_content).not_to include('copyright (c) 2020 by corporation name and')
+      end
+    end
+  end
+
+  context 'with complex Markdown copyright notices' do
+    {
+      'multiple Markdown bullet holders' => <<~NOTICE,
+        Unless stated otherwise all works are:
+
+        -   Copyright &copy; 2011-2012,2015+ [Benjamin Lupton](https://balupton.com)
+        -   Copyright &copy; 2013-2015 [Bevry Pty Ltd](https://bevry.me)
+      NOTICE
+      'HTML list holders'                => <<~NOTICE,
+        <ul><li>Copyright &copy; 2012+ <a href="http://bevry.me">Bevry Pty Ltd</a></li>
+        <li>Copyright &copy; 2011 <a href="https://balupton.com">Benjamin Lupton</a></li></ul>
+      NOTICE
+      'line breaks with contact details' => <<~NOTICE
+        Copyright &copy; 2012+ Bevry Pty Ltd <us@bevry.me> (http://bevry.me)
+        <br/>Copyright &copy; 2011 Benjamin Lupton <b@lupton.cc> (http://balupton.com)
+      NOTICE
+    }.each do |label, notice|
+      context "with #{label}" do
+        let(:content) { "#{notice}\nThe made up license." }
+
+        it 'decodes the copyright HTML entity' do
+          expect(normalized_content).to include('copyright ©')
+        end
+
+        it 'does not leave an ampersand token behind' do
+          expect(normalized_content).not_to include('andcopy')
+        end
       end
     end
   end
