@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'nokogiri'
+
 module Licensee
   module ContentHelper
     # Mixin providing content normalization and stripping routines.
@@ -24,7 +26,7 @@ module Licensee
 
       def normalize_content
         @_content = content_without_title_and_version.downcase
-        (ContentHelper::NORMALIZATIONS.keys + %i[spelling span_markup bullets bsd_attribution]).each { |op| normalize(op) }
+        (%i[html_entities] + ContentHelper::NORMALIZATIONS.keys + %i[spelling span_markup bullets bsd_attribution]).each { |op| normalize(op) }
         ContentHelper::STRIP_METHODS.each { |op| strip(op) }
         _content
       end
@@ -128,6 +130,12 @@ module Licensee
         else
           raise ArgumentError, "#{from_or_key} is an invalid normalization"
         end
+      end
+
+      def normalize_html_entities
+        return unless _content.include?('&')
+
+        @_content = _content.gsub(ContentHelper::HTML_ENTITY_REGEX) { |entity| Nokogiri::HTML.fragment(entity).text }
       end
 
       def normalize_spelling
