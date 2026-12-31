@@ -20,9 +20,11 @@ RSpec.describe Licensee::Matchers::DistZilla do
   end
 
   {
-    'spdx name'     => ['license = MIT', 'mit'],
-    'non spdx name' => ['license = Mozilla_2_0', 'mpl-2.0'],
-    'other license' => ['license = Foo', 'other']
+    'spdx name'        => ['license = MIT', 'mit'],
+    'non spdx name'    => ['license = Mozilla_2_0', 'mpl-2.0'],
+    'three-clause BSD' => ['license = BSD', 'bsd-3-clause'],
+    'two-clause BSD'   => ['license = FreeBSD', 'bsd-2-clause'],
+    'other license'    => ['license = Foo', 'other']
   }.each do |description, license_declaration_and_key|
     context "with a #{description}" do
       let(:content) { license_declaration_and_key[0] }
