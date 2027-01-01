@@ -23,6 +23,7 @@ RSpec.describe Licensee::Matchers::Gemspec do
     'no whitespace' => "s.license='mit'",
     'uppercase'     => "s.license = 'MIT'",
     'array'         => "s.licenses = ['mit']",
+    'word array'    => 's.licenses = %w[mit]',
     'frozen'        => "s.license = 'mit'.freeze"
   }.each do |description, license_declaration|
     context "with a #{description} declaration" do
@@ -52,6 +53,14 @@ RSpec.describe Licensee::Matchers::Gemspec do
 
   context 'with a licenses property with multiple licenses' do
     let(:content) { "s.licenses = ['mit', 'bsd-3-clause']" }
+
+    it 'returns other' do
+      expect(matcher.match).to eql(Licensee::License.find('other'))
+    end
+  end
+
+  context 'with a word array licenses property with multiple licenses' do
+    let(:content) { 's.licenses = %w[mit bsd-3-clause]' }
 
     it 'returns other' do
       expect(matcher.match).to eql(Licensee::License.find('other'))

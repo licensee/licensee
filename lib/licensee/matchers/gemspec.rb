@@ -21,6 +21,11 @@ module Licensee
         ^\s*[a-z0-9_]+\.licenses\s*=#{ARRAY_REGEX}$
       /ix
 
+      # a word array, e.g. %w[mit] or %w(mit bsd-3-clause)
+      LICENSE_WORD_ARRAY_REGEX = /
+        ^\s*[a-z0-9_]+\.licenses\s*=\s*%[wW][\[({<]([^\])}>]*)[\])}>]
+      /ix
+
       private
 
       def license_property
@@ -39,7 +44,10 @@ module Licensee
 
       def license_array_property
         match = @file.content.match LICENSE_ARRAY_REGEX
-        match.captures.compact.map(&:downcase) if match
+        return match.captures.compact.map(&:downcase) if match
+
+        match = @file.content.match LICENSE_WORD_ARRAY_REGEX
+        match[1].split.map(&:downcase) if match
       end
     end
   end
